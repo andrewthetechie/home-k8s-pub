@@ -46,10 +46,11 @@ template:
             actions.github.com/scale-set-name: lawncare-saas
     # Replicates the chart's containerMode: dind init container: copy the
     # runner image's /home/runner/externals into the dind-externals emptyDir
-    # that the dind container mounts at /home/runner/externals.
+    # that the dind container mounts at /home/runner/externals. Uses the same
+    # image as the runner container (ci_runner keeps /home/runner/externals).
     initContainers:
       - name: init-dind-externals
-        image: ghcr.io/falcondev-oss/actions-runner:2.338.2
+        image: ghcr.io/andrewthetechie/home-k8s-pub/ci_runner:df5137bb60d2f4f0b0484d4647468210df41366c
         command: ["cp"]
         args: ["-r", "/home/runner/externals/.", "/home/runner/tmpDir/"]
         volumeMounts:
@@ -70,15 +71,18 @@ template:
           name: dind-daemon-config
     containers:
       - name: runner
-        # falcondev fork of the actions runner: reads CUSTOM_ACTIONS_RESULTS_URL
-        # so the pod can point actions/cache at the self-hosted cache server
-        # (the stock runner ignores ACTIONS_RESULTS_URL — GitHub injects its own).
-        # Pinned to a current agent version. GitHub deprecates old runner
-        # versions and the broker rejects them ("version X is deprecated and
-        # cannot receive messages"), which parks the whole scale set in ARC's
-        # sticky Outdated phase. :latest proved unreliable (nodes served a stale
-        # cached tag). Bump this tag deliberately when you upgrade the fork.
-        image: ghcr.io/falcondev-oss/actions-runner:2.338.2
+        # ci_runner (custom_images/ci_runner): the falcondev fork of the actions
+        # runner — so it reads CUSTOM_ACTIONS_RESULTS_URL and the pod can point
+        # actions/cache at the self-hosted cache server (the stock runner
+        # ignores ACTIONS_RESULTS_URL — GitHub injects its own) — plus the CI
+        # toolchains of the repos preinstalled.
+        # Pinned to the immutable commit tag, not a moving tag: GitHub
+        # deprecates old runner versions and the broker rejects them ("version
+        # X is deprecated and cannot receive messages"), which parks the whole
+        # scale set in ARC's sticky Outdated phase. :latest proved unreliable
+        # (nodes served a stale cached tag). Bump this tag deliberately, and
+        # bump all four scale sets together.
+        image: ghcr.io/andrewthetechie/home-k8s-pub/ci_runner:df5137bb60d2f4f0b0484d4647468210df41366c
         command: ["/home/runner/run.sh"]
         env:
           - name: BUILDKIT_HOST

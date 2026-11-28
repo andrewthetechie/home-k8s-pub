@@ -203,12 +203,15 @@ All nodes of the cluster are amd64. The Dockerfile also builds for arm64.
 
 ## Use the image in the cluster
 
-The scale sets still run the base image. This change does not switch them.
-To switch, set `image` in each file of `nauvoo-v2/manifests/infra/actions-runner/`
-to the published tag: `values.yaml`, `values-womens-fantasy-sports.yaml`,
-`values-writers-app.yaml` and `values-space-game.yaml`. The image keeps
-`/home/runner/externals`, so the `init-dind-externals` container can use the
-same tag.
+The four scale sets of `nauvoo-v2/manifests/infra/actions-runner/` run this
+image. Each file (`values.yaml`, `values-womens-fantasy-sports.yaml`,
+`values-writers-app.yaml`, `values-space-game.yaml`) sets the same tag in the
+`runner` container and, where the scale set has dind, in the
+`init-dind-externals` init container. The image keeps
+`/home/runner/externals`, so the init container can use the same tag.
+
+Bump all four files together. The tag is a commit sha, so a new image needs
+seven line changes in four files.
 
 A log line `Found in cache @ /opt/hostedtoolcache/...` of a job shows that
 the job uses the tools of the image.

@@ -43,10 +43,12 @@ template:
         emptyDir: {}
     containers:
       - name: runner
-        # falcondev fork of the actions runner: reads CUSTOM_ACTIONS_RESULTS_URL
-        # so the pod can point actions/cache at the self-hosted cache server.
+        # ci_runner (custom_images/ci_runner): the falcondev fork of the actions
+        # runner — so it reads CUSTOM_ACTIONS_RESULTS_URL and the pod can point
+        # actions/cache at the self-hosted cache server — plus the CI toolchains
+        # of the repos preinstalled.
         # Same pinned tag as the other scale sets; bump them together.
-        image: ghcr.io/falcondev-oss/actions-runner:2.338.2
+        image: ghcr.io/andrewthetechie/home-k8s-pub/ci_runner:df5137bb60d2f4f0b0484d4647468210df41366c
         command: ["/home/runner/run.sh"]
         env:
           - name: CUSTOM_ACTIONS_RESULTS_URL
