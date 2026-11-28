@@ -1,0 +1,261 @@
+{
+  "bats-core": {
+    "1.14.0": {
+      "amd64": {
+        "sha256": "bb537b70b15b732f6d8827dd6578e3d8ce166636ce1f18ea9a074184fcce9177",
+        "url": "https://github.com/bats-core/bats-core/archive/refs/tags/v1.14.0.tar.gz"
+      },
+      "arm64": {
+        "sha256": "bb537b70b15b732f6d8827dd6578e3d8ce166636ce1f18ea9a074184fcce9177",
+        "url": "https://github.com/bats-core/bats-core/archive/refs/tags/v1.14.0.tar.gz"
+      }
+    }
+  },
+  "bun": {
+    "1.4.2": {
+      "amd64": {
+        "sha256": "36368faef7527875d5ffa52e53cd48021741f2a83eb6208a8dd64068d422a913",
+        "url": "https://github.com/oven-sh/bun/releases/download/bun-v1.4.2/bun-linux-x64.zip"
+      },
+      "arm64": {
+        "sha256": "54328bbc2d9c8e0c9f892c544d66c57a83b84139e34909e5ee81758f1ac8fda7",
+        "url": "https://github.com/oven-sh/bun/releases/download/bun-v1.4.2/bun-linux-aarch64.zip"
+      }
+    }
+  },
+  "cargo-deny": {
+    "0.22.1": {
+      "amd64": {
+        "sha256": "13f7e825e9cb811c2f8de63f29b0f45851dfb53004029f0f2501af524728364d",
+        "url": "https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.1/cargo-deny-0.22.1-x86_64-unknown-linux-musl.tar.gz"
+      },
+      "arm64": {
+        "sha256": "0bac0838a1653ce693e4602b8634d15ca179edd2198e438af9c35ab1c551d509",
+        "url": "https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.1/cargo-deny-0.22.1-aarch64-unknown-linux-musl.tar.gz"
+      }
+    }
+  },
+  "cargo-llvm-cov": {
+    "0.9.1": {
+      "amd64": {
+        "sha256": "3fca950394a3c49457657c158b1619cec8dfd2647ae5b48746734c0ab969a522",
+        "url": "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.1/cargo-llvm-cov-x86_64-unknown-linux-musl.tar.gz"
+      },
+      "arm64": {
+        "sha256": "49c0085628392a8d727c4464d91ec417c613c5015f5197cd16d5c05aa3fb5ad1",
+        "url": "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.1/cargo-llvm-cov-aarch64-unknown-linux-musl.tar.gz"
+      }
+    }
+  },
+  "cargo-nextest": {
+    "0.9.152": {
+      "amd64": {
+        "sha256": "d039b43c3e0958441b6ad0a39c8884d018b3d2e8fb9928f209074b1100b5e17a",
+        "url": "https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-0.9.152/cargo-nextest-0.9.152-x86_64-unknown-linux-gnu.tar.gz"
+      },
+      "arm64": {
+        "sha256": "f168dbfe9c9c3a4b247cf10d9c260f3dac90a1373f5c4b1bfd3b0b8ac8d77095",
+        "url": "https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-0.9.152/cargo-nextest-0.9.152-aarch64-unknown-linux-musl.tar.gz"
+      }
+    }
+  },
+  "docker-compose": {
+    "2.29.7": {
+      "amd64": {
+        "sha256": "383ce6698cd5d5bbf958d2c8489ed75094e34a77d340404d9f32c4ae9e12baf0",
+        "url": "https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-x86_64"
+      },
+      "arm64": {
+        "sha256": "6e9fbd5daa20dca5d7d89145081ae8155d68ef2928b497d9f85b54fe0f9dbb2c",
+        "url": "https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-aarch64"
+      }
+    }
+  },
+  "gh": {
+    "2.95.0": {
+      "amd64": {
+        "sha256": "25d1e4729e8808c9ed3d613e96ebd3f3e44446f2d368c89d878a71a36ddb3d8c",
+        "url": "https://github.com/cli/cli/releases/download/v2.95.0/gh_2.95.0_linux_amd64.tar.gz"
+      },
+      "arm64": {
+        "sha256": "d41e0b3b6218e5741c8bb4db39b16e53a59e0e06299a8489bd38f623ef7ebaae",
+        "url": "https://github.com/cli/cli/releases/download/v2.95.0/gh_2.95.0_linux_arm64.tar.gz"
+      }
+    }
+  },
+  "just": {
+    "1.59.0": {
+      "amd64": {
+        "sha256": "409044617b6f06517c1035e55ca38c8c856ff8b650e41bc2aa1ef82d5903a23e",
+        "url": "https://github.com/casey/just/releases/download/1.59.0/just-1.59.0-x86_64-unknown-linux-musl.tar.gz"
+      },
+      "arm64": {
+        "sha256": "23871b1702bfd550fb5f901778fd4290ecf2ee034a45a889fbe96d89b188086d",
+        "url": "https://github.com/casey/just/releases/download/1.59.0/just-1.59.0-aarch64-unknown-linux-musl.tar.gz"
+      }
+    }
+  },
+  "node": {
+    "20.20.2": {
+      "amd64": {
+        "sha256": "19e56f0825510207dd904f087fe52faa0a4eb6b2aab5f0ea7a33830d04888b8b",
+        "url": "https://nodejs.org/dist/v20.20.2/node-v20.20.2-linux-x64.tar.gz"
+      },
+      "arm64": {
+        "sha256": "47ef73d543ecf6eb19435f6c03a0ac4809b3bf0dd6b26c7c571efc2a6572a74d",
+        "url": "https://nodejs.org/dist/v20.20.2/node-v20.20.2-linux-arm64.tar.gz"
+      }
+    },
+    "22.23.5": {
+      "amd64": {
+        "sha256": "c54118104acc524633b5abe106bbf44a53126ec8b4e5fa105cb92b5d7de8a1a1",
+        "url": "https://nodejs.org/dist/v22.23.5/node-v22.23.5-linux-x64.tar.gz"
+      },
+      "arm64": {
+        "sha256": "8bd3dc69eee8f3f226315a80d7d1d4faccf217a4c8fae500168ac2e38f3bdba3",
+        "url": "https://nodejs.org/dist/v22.23.5/node-v22.23.5-linux-arm64.tar.gz"
+      }
+    },
+    "26.13.1": {
+      "amd64": {
+        "sha256": "518674de2b621728a5e4486f5fb3b7d2900bb3cc4aa97969edaa463db99f9778",
+        "url": "https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-x64.tar.gz"
+      },
+      "arm64": {
+        "sha256": "80a330b35415382878df18d41afbd106ea89bfb3be0087d6608e289a14c5cc7d",
+        "url": "https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-arm64.tar.gz"
+      }
+    }
+  },
+  "python": {
+    "3.12.16": {
+      "amd64": {
+        "sha256": "dec61ed20cd3e71143f1642ef9966945dea8ae4f3e96b306205a710da4f2191a",
+        "url": "https://github.com/actions/python-versions/releases/download/3.12.16-40260402378/python-3.12.16-linux-24.04-x64.tar.gz"
+      },
+      "arm64": {
+        "sha256": "86c16c393f74e4d814f9606da32aed57be85a951e772bf1c7eb80a48ef3cb664",
+        "url": "https://github.com/actions/python-versions/releases/download/3.12.16-40260402378/python-3.12.16-linux-24.04-arm64.tar.gz"
+      },
+      "tag": "3.12.16-40260402378"
+    },
+    "3.13.18": {
+      "amd64": {
+        "sha256": "683005a1465d94d40045f6a1a6eb316885b5f08d3360f7922b44ef58a14a9eed",
+        "url": "https://github.com/actions/python-versions/releases/download/3.13.18-40336726450/python-3.13.18-linux-24.04-x64.tar.gz"
+      },
+      "arm64": {
+        "sha256": "8336b5b058474b8967155a24a5dd164cd6fa14866c009cce599f751e878dfc71",
+        "url": "https://github.com/actions/python-versions/releases/download/3.13.18-40336726450/python-3.13.18-linux-24.04-arm64.tar.gz"
+      },
+      "tag": "3.13.18-40336726450"
+    },
+    "3.14.10": {
+      "amd64": {
+        "sha256": "d67d217db8480fd474bac19db80f6b956362432cca30ed6ac6fbe5a2bba6b4cd",
+        "url": "https://github.com/actions/python-versions/releases/download/3.14.10-40336797752/python-3.14.10-linux-24.04-x64.tar.gz"
+      },
+      "arm64": {
+        "sha256": "d33ee2c4300ab6fd8fc0fd796e78276061588e5fc9f1f4d68d3961f9c1587b16",
+        "url": "https://github.com/actions/python-versions/releases/download/3.14.10-40336797752/python-3.14.10-linux-24.04-arm64.tar.gz"
+      },
+      "tag": "3.14.10-40336797752"
+    }
+  },
+  "rclone": {
+    "1.75.0": {
+      "amd64": {
+        "sha256": "aa2804e08f48250e71009c727124b6341cd0288465804a9a09d14663cabafbaa",
+        "url": "https://downloads.rclone.org/v1.75.0/rclone-v1.75.0-linux-amd64.zip"
+      },
+      "arm64": {
+        "sha256": "d0ad88ba4c8e285b7c9efa591e0ab643280a91741e13c27f3a9c0957ccfa5203",
+        "url": "https://downloads.rclone.org/v1.75.0/rclone-v1.75.0-linux-arm64.zip"
+      }
+    }
+  },
+  "rustup": {
+    "1.29.3": {
+      "amd64": {
+        "sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55",
+        "url": "https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init"
+      },
+      "arm64": {
+        "sha256": "9f608c142e0e38a78957d0661ba1dfaf0b6fb37184cfaa4b9a0aa57af6184282",
+        "url": "https://static.rust-lang.org/rustup/archive/1.29.3/aarch64-unknown-linux-gnu/rustup-init"
+      }
+    }
+  },
+  "sccache": {
+    "0.20.1": {
+      "amd64": {
+        "sha256": "c9f6c5a3ae84d9da0956b28c357a365827bda33f3383647fc0b67484c74a5ea9",
+        "url": "https://github.com/mozilla/sccache/releases/download/v0.20.1/sccache-v0.20.1-x86_64-unknown-linux-musl.tar.gz"
+      },
+      "arm64": {
+        "sha256": "505324daad5fcbb1a3cab5d57d26ef42baf4d10b236df7de93a008196f1f2230",
+        "url": "https://github.com/mozilla/sccache/releases/download/v0.20.1/sccache-v0.20.1-aarch64-unknown-linux-musl.tar.gz"
+      }
+    }
+  },
+  "taplo": {
+    "0.10.0": {
+      "amd64": {
+        "sha256": "8fe196b894ccf9072f98d4e1013a180306e17d244830b03986ee5e8eabeb6156",
+        "url": "https://github.com/tamasfe/taplo/releases/download/0.10.0/taplo-linux-x86_64.gz"
+      },
+      "arm64": {
+        "sha256": "033681d01eec8376c3fd38fa3703c79316f5e14bb013d859943b60a07bccdcc3",
+        "url": "https://github.com/tamasfe/taplo/releases/download/0.10.0/taplo-linux-aarch64.gz"
+      }
+    }
+  },
+  "typos": {
+    "1.52.2": {
+      "amd64": {
+        "sha256": "3b13d1291281d39d01822e54035636487a7a0f228e70097899b1e33aeb0e7e93",
+        "url": "https://github.com/crate-ci/typos/releases/download/v1.52.2/typos-v1.52.2-x86_64-unknown-linux-musl.tar.gz"
+      },
+      "arm64": {
+        "sha256": "f2f54b567f5f4688f000f1bf85c585ee22cce3b55befc9418bcdd4c5adc16595",
+        "url": "https://github.com/crate-ci/typos/releases/download/v1.52.2/typos-v1.52.2-aarch64-unknown-linux-musl.tar.gz"
+      }
+    }
+  },
+  "uv-latest": {
+    "0.13.10": {
+      "amd64": {
+        "sha256": "5597970380083a340b7983af05a84824b4db1c62b7059c796935b7fd6dc95fd2",
+        "url": "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-x86_64-unknown-linux-musl.tar.gz"
+      },
+      "arm64": {
+        "sha256": "68174084fe40b6300361c5b2038066120dc62c92920c22a0f31f6fc74b066b57",
+        "url": "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-aarch64-unknown-linux-musl.tar.gz"
+      }
+    }
+  },
+  "uv-pinned": {
+    "0.11.18": {
+      "amd64": {
+        "sha256": "a095a969fc8357f42e35652e0554525a47a29010ddb814bd82650c2ffa7d6d62",
+        "url": "https://github.com/astral-sh/uv/releases/download/0.11.18/uv-x86_64-unknown-linux-musl.tar.gz"
+      },
+      "arm64": {
+        "sha256": "6d895725333680bf7633ad635baff8e49dc45d3b52e00b2b3adf6ced41f2ebe2",
+        "url": "https://github.com/astral-sh/uv/releases/download/0.11.18/uv-aarch64-unknown-linux-musl.tar.gz"
+      }
+    }
+  },
+  "yq": {
+    "4.44.3": {
+      "amd64": {
+        "sha256": "a2c097180dd884a8d50c956ee16a9cec070f30a7947cf4ebf87d5f36213e9ed7",
+        "url": "https://github.com/mikefarah/yq/releases/download/v4.44.3/yq_linux_amd64"
+      },
+      "arm64": {
+        "sha256": "0e7e1524f68d91b3ff9b089872d185940ab0fa020a5a9052046ef10547023156",
+        "url": "https://github.com/mikefarah/yq/releases/download/v4.44.3/yq_linux_arm64"
+      }
+    }
+  }
+}
