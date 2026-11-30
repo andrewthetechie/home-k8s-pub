@@ -15,7 +15,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/andrewthetechie/flakeradar
-          tag: sha-fddaf4c
+          tag: 0.3.0
           pullPolicy: IfNotPresent
         # FlakeRadar 0.2 is the Rust rewrite: one binary, distroless image, no
         # shell and no uvicorn, so the DSN has to reach it as a plain env var.
