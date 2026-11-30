@@ -48,7 +48,7 @@ template:
         # actions/cache at the self-hosted cache server — plus the CI toolchains
         # of the repos preinstalled.
         # Same pinned tag as the other scale sets; bump them together.
-        image: ghcr.io/andrewthetechie/home-k8s-pub/ci_runner:df5137bb60d2f4f0b0484d4647468210df41366c
+        image: ghcr.io/andrewthetechie/home-k8s-pub/ci_runner:2c741ce07971f13744ba3242406184f11a15a0b3
         command: ["/home/runner/run.sh"]
         env:
           - name: CUSTOM_ACTIONS_RESULTS_URL

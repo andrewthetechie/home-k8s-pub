@@ -50,7 +50,7 @@ template:
     # image as the runner container (ci_runner keeps /home/runner/externals).
     initContainers:
       - name: init-dind-externals
-        image: ghcr.io/andrewthetechie/home-k8s-pub/ci_runner:df5137bb60d2f4f0b0484d4647468210df41366c
+        image: ghcr.io/andrewthetechie/home-k8s-pub/ci_runner:2c741ce07971f13744ba3242406184f11a15a0b3
         command: ["cp"]
         args: ["-r", "/home/runner/externals/.", "/home/runner/tmpDir/"]
         volumeMounts:
@@ -82,7 +82,7 @@ template:
         # scale set in ARC's sticky Outdated phase. :latest proved unreliable
         # (nodes served a stale cached tag). Bump this tag deliberately, and
         # bump all four scale sets together.
-        image: ghcr.io/andrewthetechie/home-k8s-pub/ci_runner:df5137bb60d2f4f0b0484d4647468210df41366c
+        image: ghcr.io/andrewthetechie/home-k8s-pub/ci_runner:2c741ce07971f13744ba3242406184f11a15a0b3
         command: ["/home/runner/run.sh"]
         env:
           - name: BUILDKIT_HOST
