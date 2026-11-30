@@ -1559,13 +1559,14 @@ def cmd_publish(args, message=None):
 
 
 def cmd_tag(args):
-    before = args.before or pub_main_sha()
-    sha = args.sha or wait_for_pub_commit(before, args.wait)
+    wait = getattr(args, "wait", 2400)
+    before = getattr(args, "before", None) or pub_main_sha()
+    sha = getattr(args, "sha", None) or wait_for_pub_commit(before, wait)
     if not sha:
-        print("No new public commit within %d s. Nothing to tag." % args.wait)
+        print("No new public commit within %d s. Nothing to tag." % wait)
         return 1
-    if args.verify_build:
-        conclusion = wait_for_build(sha, args.wait)
+    if getattr(args, "verify_build", True):
+        conclusion = wait_for_build(sha, wait)
         if conclusion not in ("success", "unknown"):
             print("The build of %s ended %s. The manifests keep their tag." % (sha[:12], conclusion))
             return 1
