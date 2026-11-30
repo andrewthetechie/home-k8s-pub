@@ -1560,8 +1560,16 @@ def cmd_publish(args, message=None):
 
 def cmd_tag(args):
     wait = getattr(args, "wait", 2400)
-    before = getattr(args, "before", None) or pub_main_sha()
-    sha = getattr(args, "sha", None) or wait_for_pub_commit(before, wait)
+    sha = getattr(args, "sha", None)
+    before = getattr(args, "before", None)
+    if not sha:
+        if before:
+            # The all command captured the public main before its push. Wait
+            # for the sync of that push.
+            sha = wait_for_pub_commit(before, wait)
+        else:
+            # A standalone tag uses the newest public commit.
+            sha = pub_main_sha()
     if not sha:
         print("No new public commit within %d s. Nothing to tag." % wait)
         return 1
