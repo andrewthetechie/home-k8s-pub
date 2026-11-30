@@ -15,8 +15,9 @@ Base: `ghcr.io/falcondev-oss/actions-runner:2.338.2`. That is the image in
 | `requirements.ini` | Each requirement, its version and its install path. Edit this file. |
 | `checksums.json` | The sha256 of each artifact, for each architecture. `ci_runner.py lock` writes it. |
 | `ci_runner.py` | Locks, bumps, checks, installs and verifies the requirements. |
+| `refresh.py` | Reads the repositories, reports the drift from the image, applies it, builds, publishes and tags the scale sets. |
 | `Dockerfile` | One layer for each install step. The layer names are in `requirements.ini`. |
-| `verify.sh` | Runs the real setup actions and the step guards of the workflows in the built image. |
+| `verify.sh` | Runs the real setup actions and the step guards of the workflows in the built image. It reads the versions from `requirements.ini`. |
 
 ## Bump a version
 
@@ -106,6 +107,42 @@ update = github:rhysd/actionlint
 Each example above passed `lock` and `install` on a real image.
 
 Then run `python3 ci_runner.py lock` and build.
+
+## Refresh the image from the repositories
+
+```sh
+python3 refresh.py detect      # report the drift, change nothing
+python3 refresh.py apply       # write the drift to requirements.ini, then lock
+python3 refresh.py all         # detect, apply, lock, build, verify, publish, tag
+```
+
+`refresh.py` reads the pins of the repositories in `[repos]`: the
+`rust-toolchain.toml`, `.nvmrc`, `.python-version`, `pyproject.toml` and
+`package-lock.json` files, and the workflow steps that name a version. It
+compares them with `requirements.ini` and reports each difference. `apply`
+writes the differences to `requirements.ini` with the comments kept, and
+locks `checksums.json`.
+
+`all` builds the image for linux/amd64 and runs `verify.sh`, commits
+`requirements.ini` and `checksums.json`, and pushes `master`. The
+`sync_to_pub` workflow copies `custom_images/` to `home-k8s-pub`, whose
+`build_docker_images.yml` builds the image. `all` then waits for that public
+build and moves the four ARC scale sets to its image tag.
+
+Useful options:
+
+- `--prune` removes each version, toolchain and tool that no repository
+  needs. Apt packages are kept, because one package can need another.
+- `--only REPO` considers one repository. Repeat it for more.
+- `--dry-run` shows the changes without writing them.
+- `--bump-upstream` also runs `ci_runner.py bump --all` before the lock.
+- `--no-build`, `--no-publish` and `--no-tag` stop the cycle after the step
+  before them.
+
+A conflict is a value that two repositories pin differently, for example
+Docker Compose `v2.29.7` in womens-fantasy-sports and `v5.8.1` in yardwhisper.
+The image keeps the value that a repository still pins, so a workflow that
+downloads its own copy is not slowed down. The report shows the other value.
 
 ## Find what is stale
 

@@ -4,25 +4,30 @@
 #
 #   ./verify.sh IMAGE [--platform linux/amd64]
 #
-# The image is correct when each action finds its tool in the image and
-# prints that it found it. A check that reports a download shows a stale pin
-# or a wrong install path. Each action runs in a new container, so a download
-# of one run cannot satisfy the next run. The command exits with status 1
-# when one check fails.
+# The versions come from requirements.ini, so a refresh of that file keeps the
+# checks correct. The image is correct when each action finds its tool in the
+# image and prints that it found it. A check that reports a download shows a
+# stale pin or a wrong install path. Each action runs in a new container, so a
+# download of one run cannot satisfy the next run. The command exits with
+# status 1 when one check fails.
 set -euo pipefail
 
 image=${1:?usage: verify.sh IMAGE [--platform linux/amd64]}
 platform=linux/amd64
 [ "${2:-}" = "--platform" ] && platform=$3
 
+here=$(cd "$(dirname "$0")" && pwd)
+# The versions of the image, exported for the containers.
+set -a
+eval "$(python3 "$here/refresh.py" vars)"
+set +a
+
 # The actions, at the tags that the workflows use.
 actions=(
-    "actions/setup-node v4.4.0 setup-node-v4"
     "actions/setup-node v7.1.0 setup-node-v7"
-    "actions/setup-python v5.6.0 setup-python-v5"
     "actions/setup-python v7.1.0 setup-python-v7"
     "astral-sh/setup-uv v7.6.0 setup-uv-v7"
-    "astral-sh/setup-uv v10.3.2 setup-uv-v10"
+    "astral-sh/setup-uv v10.4.0 setup-uv-v10"
     "oven-sh/setup-bun v2.2.0 setup-bun-v2"
 )
 
@@ -44,6 +49,10 @@ in_container() {
     local user=${1:-}
     shift || true
     docker run --rm -i --platform "$platform" -v "$work/actions:/actions:ro" \
+        -e NODE_VERSIONS -e PYTHON_VERSIONS -e UV_VERSIONS -e UV_LATEST -e UV_PINNED \
+        -e UV_PYTHON -e BUN_VERSION -e COMPOSE_VERSION -e RCLONE_PIN -e BATS_VERSION \
+        -e GH_VERSION -e YQ_VERSION -e PLAYWRIGHT_VERSION -e PLAYWRIGHT_NODE_VERSION \
+        -e RUST_SPEC -e RUST_FILE_CHANNEL \
         ${user:+--user "$user"} --entrypoint bash "$image" -s "$@"
 }
 
@@ -165,32 +174,33 @@ case "$arch" in
 esac
 
 echo "#### The real setup actions. Each one must find its tool in the image."
-action setup-node-v4 "Found in cache @ $cache/node/20.20.2/$tc" \
-    "--path=$cache/node/20.20.2/$tc/bin" INPUT_NODE-VERSION=20
-action setup-node-v4 "Found in cache @ $cache/node/22.23.5/$tc" INPUT_NODE-VERSION=22
-action setup-node-v7 "Found in cache @ $cache/node/20.20.2/$tc" INPUT_NODE-VERSION=20
-action setup-node-v7 "Found in cache @ $cache/node/22.23.5/$tc" INPUT_NODE-VERSION=22
-action setup-node-v7 "Found in cache @ $cache/node/26.13.1/$tc" \
-    "--path=$cache/node/26.13.1/$tc/bin" INPUT_NODE-VERSION=26
-# setup-python prints no line when it finds Python. Its output shows it.
-action setup-python-v5 "Python is expected to be installed into $cache" \
-    "--output=python-version=3.12.16" "--path=$cache/Python/3.12.16/$tc/bin" INPUT_PYTHON-VERSION=3.12
-action setup-python-v5 "Python is expected to be installed into $cache" \
-    "--output=python-version=3.13.18" INPUT_PYTHON-VERSION=3.13
-action setup-python-v7 "Python is expected to be installed into $cache" \
-    "--output=python-version=3.13.18" "--path=$cache/Python/3.13.18/$tc/bin" INPUT_PYTHON-VERSION=3.13
-action setup-python-v7 "Python is expected to be installed into $cache" \
-    "--output=python-version=3.14.10" INPUT_PYTHON-VERSION=3.14
-action setup-uv-v10 "Found uv in tool-cache for 0.11.18" \
-    "--path=$cache/uv/0.11.18/$uv_tc" INPUT_VERSION=0.11.18
-action setup-uv-v7 "Found uv in tool-cache for 0.11.18" "--path=$cache/uv/0.11.18/$uv_tc" INPUT_VERSION=0.11.18
+for version in $NODE_VERSIONS; do
+    major=${version%%.*}
+    action setup-node-v7 "Found in cache @ $cache/node/$version/$tc" \
+        "--path=$cache/node/$version/$tc/bin" "INPUT_NODE-VERSION=$major"
+done
+for version in $PYTHON_VERSIONS; do
+    minor=${version%.*}
+    action setup-python-v7 "Python is expected to be installed into $cache" \
+        "--output=python-version=$version" "--path=$cache/Python/$version/$tc/bin" \
+        "INPUT_PYTHON-VERSION=$minor"
+done
+for version in $UV_VERSIONS; do
+    action setup-uv-v10 "Found uv in tool-cache for $version" \
+        "--path=$cache/uv/$version/$uv_tc" "INPUT_VERSION=$version"
+done
 # The workflows that ask for "latest" get the newest uv of the image, until
 # Astral ships a newer one. A FAIL here means: run `ci_runner.py bump uv-latest`.
-action setup-uv-v7 "Found uv in tool-cache for 0.13.10" INPUT_VERSION=latest
-action setup-uv-v10 "Found uv in tool-cache for 0.13.10" INPUT_VERSION=latest
-action setup-uv-v10 "Successfully installed uv version 0.11.18" \
-    "--env=UV_PYTHON=3.14" INPUT_VERSION=0.11.18 INPUT_PYTHON-VERSION=3.14
-action setup-bun-v2 "Using existing Bun installation" INPUT_BUN-VERSION=1.4.2
+if [ -n "$UV_LATEST" ]; then
+    action setup-uv-v7 "Found uv in tool-cache for $UV_LATEST" "INPUT_VERSION=latest"
+    action setup-uv-v10 "Found uv in tool-cache for $UV_LATEST" "INPUT_VERSION=latest"
+fi
+if [ -n "$UV_PINNED" ] && [ -n "$UV_PYTHON" ]; then
+    action setup-uv-v10 "Successfully installed uv version $UV_PINNED" \
+        "--env=UV_PYTHON=$UV_PYTHON" "INPUT_VERSION=$UV_PINNED" \
+        "INPUT_PYTHON-VERSION=$UV_PYTHON"
+fi
+action setup-bun-v2 "Using existing Bun installation" "INPUT_BUN-VERSION=$BUN_VERSION"
 
 echo
 echo "#### The step guards of the workflows, as the runner user."
@@ -209,15 +219,16 @@ guard() {
 }
 # womens-fantasy-sports: five workflows test this before they download.
 guard "compose guard (womens-fantasy-sports)" \
-    '[ -x ~/.docker/cli-plugins/docker-compose ] && docker compose version | grep -q "v2.29.7"'
+    "[ -x ~/.docker/cli-plugins/docker-compose ] && docker compose version | grep -q \"v$COMPOSE_VERSION\""
 guard "bats present (Backup Bats)" '[ -x "$HOME/.bats-tools/bats-core/bin/bats" ]'
-guard "rclone 1.75.0 (Backup Bats)" \
-    '[ -x "$HOME/.bats-tools/bin/rclone" ] && "$HOME/.bats-tools/bin/rclone" version | grep -q "v1.75.0"'
+guard "rclone $RCLONE_PIN (Backup Bats)" \
+    "[ -x \"\$HOME/.bats-tools/bin/rclone\" ] && \"\$HOME/.bats-tools/bin/rclone\" version | grep -q \"v$RCLONE_PIN\""
 guard "pg_dump 18 or later (Backup Bats)" \
     '[ "$(pg_dump --version | sed -nE "s/^pg_dump \(PostgreSQL\) ([0-9]+).*/\1/p")" -ge 18 ]'
 guard "libatomic1 (womens-fantasy-sports)" 'dpkg -s libatomic1 >/dev/null'
-guard "Node 26 runs (womens-fantasy-sports)" \
-    '"$cache/node/26.13.1/$tc/bin/node" -e "process.exit(0)"'
+node_max=$(printf '%s\n' $NODE_VERSIONS | sort -V | tail -1)
+guard "Node $node_max runs (womens-fantasy-sports)" \
+    "\"$cache/node/$node_max/$tc/bin/node\" -e \"process.exit(0)\""
 # writers-app: RUST_APT_VERIFY, then the verify of the pilot job.
 guard "writers-app rust apt" \
     'command -v cc && command -v c++ && command -v pkg-config && command -v java && pkg-config --exists webkit2gtk-4.1 gtk+-3.0 openssl speech-dispatcher'
@@ -249,43 +260,53 @@ rustup_unchanged() {
         failed "rustup $name is already installed" "status $status, log: $(tr '\n' ' ' <<<"$log")"
     fi
 }
-# writers-app and yardwhisper: dtolnay/rust-toolchain runs this command.
-rustup_unchanged "stable" toolchain install stable --profile minimal --no-self-update \
-    --component rustfmt --component clippy --force-non-host
-rustup_unchanged "1.99.0" toolchain install 1.99.0 --profile minimal --no-self-update \
-    --component rustfmt --component clippy --force-non-host
-rustup_unchanged "nightly-2026-10-25" toolchain install nightly-2026-10-25 --profile minimal \
-    --no-self-update --component llvm-tools-preview --force-non-host
-# space-game: `rustup toolchain install` reads rust-toolchain.toml in the job.
-dir=$(mktemp -d)
-printf '[toolchain]\nchannel = "1.99.1"\ncomponents = ["rustfmt", "clippy"]\n' > "$dir/rust-toolchain.toml"
-log=$(cd "$dir" && rustup toolchain install --no-self-update 2>&1 && rustc -vV)
-if [ $? -eq 0 ] && grep -q "release: 1.99.1" <<<"$log" && ! grep -qi "downloading" <<<"$log"; then
-    pass "rustup reads rust-toolchain.toml (space-game)"
-else
-    failed "rustup reads rust-toolchain.toml (space-game)" "$(tr '\n' ' ' <<<"$log")"
+IFS=';' read -ra specs <<<"$RUST_SPEC"
+for spec in "${specs[@]}"; do
+    IFS='|' read -r toolchain components targets <<<"$spec"
+    [ -z "$toolchain" ] && continue
+    args=(toolchain install "$toolchain" --profile minimal --no-self-update --force-non-host)
+    IFS=',' read -ra parts <<<"$components"
+    for component in "${parts[@]}"; do
+        [ -n "$component" ] && args+=(--component "$component")
+    done
+    rustup_unchanged "$toolchain" "${args[@]}"
+    IFS=',' read -ra parts <<<"$targets"
+    for target in "${parts[@]}"; do
+        [ -z "$target" ] && continue
+        arch_name=${target%%:*}
+        if [ "$arch_name" != "$target" ]; then
+            [ "$arch_name" = "$(dpkg --print-architecture)" ] || continue
+            target=${target#*:}
+        fi
+        rustup_unchanged "target $target ($toolchain)" \
+            target add --toolchain "$toolchain" "$target"
+    done
+done
+# A workflow that runs `rustup toolchain install` reads rust-toolchain.toml.
+if [ -n "$RUST_FILE_CHANNEL" ]; then
+    dir=$(mktemp -d)
+    printf '[toolchain]\nchannel = "%s"\ncomponents = ["rustfmt", "clippy"]\n' \
+        "$RUST_FILE_CHANNEL" > "$dir/rust-toolchain.toml"
+    log=$(cd "$dir" && rustup toolchain install --no-self-update 2>&1 && rustc -vV)
+    if [ $? -eq 0 ] && grep -q "release: $RUST_FILE_CHANNEL" <<<"$log" \
+        && ! grep -qi "downloading" <<<"$log"; then
+        pass "rustup reads rust-toolchain.toml"
+    else
+        failed "rustup reads rust-toolchain.toml" "$(tr '\n' ' ' <<<"$log")"
+    fi
 fi
-# space-game lint job, in the tree of rust-toolchain.toml.
-log=$(cd "$dir" && rustup target add wasm32-unknown-unknown --toolchain 1.99.1 2>&1) \
-    && ! grep -qiE "downloading|installing" <<<"$log" \
-    && pass "wasm32 target is in the 1.99.1 tree" \
-    || failed "wasm32 target is in the 1.99.1 tree" "$(tr '\n' ' ' <<<"$log")"
 if [ "$(uname -m)" = x86_64 ]; then
-    # flakeradar: `rustup target add x86_64-unknown-linux-musl` in the 1.99.0 tree.
-    log=$(rustup target add --toolchain 1.99.0 x86_64-unknown-linux-musl 2>&1) \
-        && ! grep -qiE "downloading|installing" <<<"$log" \
-        && pass "musl target is in the 1.99.0 tree" \
-        || failed "musl target is in the 1.99.0 tree" "$(tr '\n' ' ' <<<"$log")"
     command -v musl-gcc >/dev/null && pass "musl-gcc" || failed "musl-gcc"
 fi
 
 echo "-- Playwright. The install step must find the browsers."
-export PATH="$cache/node/22.23.5/$tc/bin:$PATH"
-log=$(cd "$(mktemp -d)" && npx --yes playwright@1.61.1 install chromium 2>&1)
+export PATH="$cache/node/$PLAYWRIGHT_NODE_VERSION/$tc/bin:$PATH"
+log=$(cd "$(mktemp -d)" && npx --yes playwright@$PLAYWRIGHT_VERSION install chromium 2>&1)
 if [ $? -eq 0 ] && ! grep -q "downloaded to" <<<"$log"; then
-    pass "playwright 1.61.1 chromium is already installed"
+    pass "playwright $PLAYWRIGHT_VERSION chromium is already installed"
 else
-    failed "playwright 1.61.1 chromium is already installed" "$(tr '\n' ' ' <<<"$log" | cut -c1-300)"
+    failed "playwright $PLAYWRIGHT_VERSION chromium is already installed" \
+        "$(tr '\n' ' ' <<<"$log" | cut -c1-300)"
 fi
 echo "runner checks failed: $fail"
 exit "$fail"
@@ -298,11 +319,12 @@ set -u
 fail=0
 pass() { echo "PASS  $1"; }
 failed() { echo "FAIL  $1${2:+: $2}"; fail=$((fail + 1)); }
+case "$(uname -m)" in x86_64) tc=x64 ;; aarch64) tc=arm64 ;; esac
 
 # yardwhisper E2E jobs on a warm cache: `npx playwright install-deps chromium`.
-node_bin=$(ls -d /opt/hostedtoolcache/node/22.*/x64/bin /opt/hostedtoolcache/node/22.*/arm64/bin 2>/dev/null | head -1)
+node_bin="/opt/hostedtoolcache/node/$PLAYWRIGHT_NODE_VERSION/$tc/bin"
 status=0
-log=$(PATH="$node_bin:$PATH" npx --yes playwright@1.61.1 install-deps chromium 2>&1) || status=$?
+log=$(PATH="$node_bin:$PATH" npx --yes playwright@$PLAYWRIGHT_VERSION install-deps chromium 2>&1) || status=$?
 if [ "$status" -eq 0 ] && grep -q "0 newly installed" <<<"$log"; then
     pass "playwright install-deps installs nothing"
 else
