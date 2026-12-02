@@ -78,6 +78,8 @@ on the standalone Linux host `10.10.0.31`. The box must:
 | `/opt/gha-runner/run-slot.sh` | one ephemeral runner cycle |
 | `/etc/systemd/system/gha-registry-local-forward.service` | socat 10.10.0.31:5000 → NodePort |
 | `/etc/systemd/system/gha-runner@.service` | slot template unit |
+| `/opt/gha-runner/gha-disk-guard.sh` | daily disk reclaim (anonymous volumes, old images, journal) |
+| `/etc/systemd/system/gha-disk-guard.service` + `.timer` | runs the guard daily 04:15 ±30m |
 | `/var/lib/gha-runner/<instance>/` | per-slot scratch (wiped every cycle) |
 
 Keep canonical copies of all of these in this repo under
@@ -333,6 +335,7 @@ WantedBy=multi-user.target
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl enable --now gha-registry-local-forward.service
+sudo systemctl enable --now gha-disk-guard.timer
 for repo in lawncare-saas space-game womens-fantasy-sports writers-app; do
   for slot in 1 2; do
     sudo systemctl enable --now "gha-runner@${repo}-${slot}.service"
@@ -379,8 +382,17 @@ done
   live node and restart it. (Optional hardening: replace socat with haproxy and
   list all six nodes as backends.)
 - **Disk**: per-slot state is wiped every cycle; host only holds the 3 static
-  images. Optional weekly safety net: a systemd timer running
-  `docker system prune -f --filter until=168h`.
+  images. `run-slot.sh` removes each cycle's sidecar containers with
+  `docker rm -fv` (the `-v` is load-bearing — see the 2026-11-28 incident below)
+  and prunes dangling anonymous volumes as a belt-and-braces step.
+  **`gha-disk-guard.timer`** is the standing safety net: daily 04:15 ±30m it runs
+  `/opt/gha-runner/gha-disk-guard.sh`, which prunes anonymous unused volumes,
+  runs `docker system prune -f --filter until=168h`, vacuums the journal to
+  500 MB, logs before/after `df` to journal tag `gha-disk-guard`, and emits a
+  `warning`-priority entry if `/` is ≥80% used. It never stops the slots (only
+  unused objects are touched) and never removes **named** volumes.
+  Check on it with `journalctl -t gha-disk-guard --since -7d` and
+  `systemctl list-timers gha-disk-guard.timer`.
 - **Stale offline runners**: after a hard power loss, dead `box31-*`
   registrations linger Offline in the GitHub UI; they're harmless. Clean
   manually from a machine with `gh` when they annoy you.
@@ -389,9 +401,10 @@ done
 
 ## Rollback
 
-Box: `sudo systemctl disable --now 'gha-runner@*' gha-registry-local-forward.service`,
-remove `/opt/gha-runner`, `/etc/gha-runner`, `/var/lib/gha-runner`, and the two
-unit files. Jobs revert to ARC-only immediately (labels unchanged).
+Box: `sudo systemctl disable --now 'gha-runner@*' gha-registry-local-forward.service gha-disk-guard.timer`,
+remove `/opt/gha-runner`, `/etc/gha-runner`, `/var/lib/gha-runner`, and the three
+unit files (plus `gha-disk-guard.service`). Jobs revert to ARC-only immediately
+(labels unchanged).
 Cluster: `git revert` the NodePort manifest.
 
 ## Phase 2 (optional, later): use the cluster registry mirrors
@@ -450,13 +463,44 @@ all of these — trust them over the inline listings):
 Useful commands:
 
 ```bash
-# status / logs
-systemctl list-units 'gha-runner@*' --no-pager
-journalctl -u gha-runner@lawncare-saas-1 -f
-# one job landed on the box?
-gh api repos/andrewthetechie/<repo>/actions/runs/<id>/jobs --jq '.jobs[0].runner_name'
-# force a box run (workflow must take a runner input, or temporarily edit runs-on)
-gh workflow run "<workflow>" -R andrewthetechie/<repo> -f runner=box31
-# registry-local from the box
-ssh andrew@10.10.0.31 curl -s http://10.10.0.31:5000/v2/
+# disk guard status / history
+systemctl list-timers gha-disk-guard.timer --no-pager
+journalctl -t gha-disk-guard --since -7d --no-pager
+sudo /opt/gha-runner/gha-disk-guard.sh   # run it now
+```
+
+### Disk leak incident (2026-11-28) — root cause and fix
+
+The box hit **91% used (401 GB of 468 GB)**. `docker system df` showed
+**1648 local volumes, 294.6 GB, 99% reclaimable**, of which 1636 were dangling
+anonymous 64-hex volumes. Cause: `docker:dind` and `moby/buildkit` both declare
+`VOLUME /var/lib/docker`, so each `docker run` of a sidecar allocates an
+anonymous volume (~180 MB), and `cleanup()` used plain `docker rm -f`, which
+**does not** delete anonymous volumes. 6 docker-using slots × ~2 sidecars per
+cycle leaked ~2 GB per job, so ~137 cycles filled the disk. The 6 **named**
+volumes present (`womens-fantasy-sports_app-db-data`, `wfs-main-checkout_app-db-data`, `spaarc_*`, `opencode-bench-*`, ~760 MB) are unrelated leftovers from the box's
+previous life and were deliberately left in place.
+
+Remediation applied (verified):
+
+1. `sudo docker volume prune -f` → **293.9 GB reclaimed**, `/` went 91% → 25%.
+   Without `-a` this removes only anonymous unused volumes; in-use volumes of
+   live slots are protected.
+2. `run-slot.sh` `cleanup()` now uses `docker rm -fv` plus a
+   `docker volume prune -f` belt-and-braces step. Verified by restarting one
+   slot: its two old volume IDs disappeared, total volume count stayed at 18
+   (12 live + 6 named), dangling count 0, slot re-registered and listened for
+   jobs.
+3. `gha-disk-guard.timer` installed and enabled (daily 04:15 ±30m) as the
+   recurrence guard; test run exited 0 and vacuumed the journal from 1.9 GB to
+   432 MB.
+
+If the disk fills again, run the same triage:
+
+```bash
+sudo docker system df                 # volumes/images/containers/cache
+sudo docker volume ls -q -f dangling=true | wc -l
+sudo docker volume prune -f           # anonymous only
+sudo journalctl --disk-usage
+sudo du -xh -d1 /var | sort -h | tail
 ```

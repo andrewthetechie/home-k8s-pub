@@ -35,7 +35,15 @@ BUILDKIT_NAME="gha-buildkit-${INSTANCE}"
 RUNNER_CT="gha-runner-${INSTANCE}"
 
 cleanup() {
-  docker rm -f "$RUNNER_CT" "$BUILDKIT_NAME" "$DIND_NAME" >/dev/null 2>&1 || true
+  # -v is REQUIRED: docker:dind and moby/buildkit declare VOLUME /var/lib/docker,
+  # so every `docker run` creates an anonymous volume. Plain `docker rm -f`
+  # orphans it and the box leaked ~180 MB per cycle (1642 volumes / 294 GB
+  # found 2026-11-28) until nothing was left. -v removes the container's
+  # anonymous volumes with it.
+  docker rm -fv "$RUNNER_CT" "$BUILDKIT_NAME" "$DIND_NAME" >/dev/null 2>&1 || true
+  # Belt-and-braces: only ANONYMOUS unused volumes are pruned here (never named
+  # ones), and volumes of live sibling slots are in use, so they are safe.
+  docker volume prune -f >/dev/null 2>&1 || true
   rm -rf "$STATE"
 }
 # clear any leftovers from a SIGKILLed previous cycle, then start fresh
