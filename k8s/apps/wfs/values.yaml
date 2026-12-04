@@ -21,7 +21,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/andrewthetechie/womens-fantasy-sports/backend
-          tag: 6f37b0aba724a441ae99d7965cc6bcd8f7df0816
+          tag: 7e4bf8c157a70fb2d38a19c7454b61e9a0e229be
           pullPolicy: IfNotPresent
         command:
           - fastapi
@@ -87,7 +87,7 @@ controllers:
       prestart:
         image:
           repository: ghcr.io/andrewthetechie/womens-fantasy-sports/backend
-          tag: 6f37b0aba724a441ae99d7965cc6bcd8f7df0816
+          tag: 7e4bf8c157a70fb2d38a19c7454b61e9a0e229be
           pullPolicy: IfNotPresent
         command:
           - bash
@@ -129,7 +129,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/andrewthetechie/womens-fantasy-sports/frontend
-          tag: 6f37b0aba724a441ae99d7965cc6bcd8f7df0816
+          tag: 7e4bf8c157a70fb2d38a19c7454b61e9a0e229be
           pullPolicy: IfNotPresent
         probes:
           liveness:
@@ -161,7 +161,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/andrewthetechie/womens-fantasy-sports/backend
-          tag: 6f37b0aba724a441ae99d7965cc6bcd8f7df0816-worker
+          tag: 7e4bf8c157a70fb2d38a19c7454b61e9a0e229be-worker
           pullPolicy: IfNotPresent
         env:
           ENVIRONMENT: staging
@@ -210,7 +210,7 @@ controllers:
       prestart:
         image:
           repository: ghcr.io/andrewthetechie/womens-fantasy-sports/backend
-          tag: 6f37b0aba724a441ae99d7965cc6bcd8f7df0816
+          tag: 7e4bf8c157a70fb2d38a19c7454b61e9a0e229be
           pullPolicy: IfNotPresent
         command:
           - bash
