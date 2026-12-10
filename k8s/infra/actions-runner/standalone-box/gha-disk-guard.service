@@ -1,0 +1,13 @@
+[Unit]
+Description=Reclaim leaked runner disk on box31 (anonymous dind volumes, old images, journal)
+Documentation=https://github.com/andrewthetechie/home-k8s/blob/master/nauvoo-v2/manifests/infra/actions-runner/STANDALONE-RUNNER-BOX.md
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/gha-runner/gha-disk-guard.sh
+# Deliberately does not stop or restart the runner slots: every prune operation
+# only touches unused objects, so it runs safely alongside live jobs.
+Nice=10
+IOSchedulingClass=idle

@@ -1,0 +1,39 @@
+apiVersion: acid.zalan.do/v1
+kind: postgresql
+metadata:
+  name: flakeradar-db
+  namespace: flakeradar
+  labels:
+    team: flakeradar
+    app.kubernetes.io/instance: flakeradar
+    app.kubernetes.io/name: flakeradar
+spec:
+  teamId: flakeradar
+  postgresql:
+    version: "17"
+    parameters:
+      idle_in_transaction_session_timeout: "300000"
+      # Enable and configure TCP keepalive settings (values in seconds)
+      tcp_keepalives_idle: "60"       # Time between the last data packet sent and the first keepalive probe
+      tcp_keepalives_interval: "10"   # Time between consecutive keepalive probes if no response
+      tcp_keepalives_count: "6"       # Number of unacknowledged probes b
+  numberOfInstances: 1
+  enableMasterLoadBalancer: false
+  enableConnectionPooler: false
+  users:
+    flakeradar: []
+  databases:
+    # 0.2 (the Rust binary) creates its own schema and refuses a database the
+    # 0.1.x Python server made, so it gets a fresh one. The old flakeradar
+    # database holds no data worth keeping; docs/cutover-rust.md step 4.
+    flakeradar_rust: flakeradar
+  volume:
+    size: 10Gi
+    storageClass: freenas-iscsi-ssd-csi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi

@@ -1,0 +1,164 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: piracy
+
+resources:
+  - namespace.yaml
+
+helmCharts:
+  - name: radarr
+    releaseName: radarr
+    namespace: piracy
+    version: 16.3.2
+    repo: https://k8s-at-home.com/charts/
+    valuesInline:
+      image:
+        repository: linuxserver/radarr
+        tag: version-7.0.3.10918
+      env:
+        TZ: "America/Chicago"
+      persistence:
+        config:
+          enabled: true
+          mountPath: /config
+      ingress:
+        main:
+          enabled: true
+          annotations:
+            cert-manager.io/cluster-issuer: letsencrypt-prod
+            gethomepage.dev/description: Movies PVR
+            gethomepage.dev/enabled: "true"
+            gethomepage.dev/group: Piracy
+            gethomepage.dev/icon: radarr
+            gethomepage.dev/name: Radarr
+            uptimekuma.io/monitor: "true"
+            uptimekuma.io/name: "Radarr"
+            gethomepage.dev/weight: "1"
+            uptimekuma.io/type: "http"
+            uptimekuma.io/interval: "120"
+            nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+            nginx.org/client-max-body-size: "50m"
+          hosts:
+            - host: radarr.herrington.services
+              paths:
+                - path: /
+                  pathType: Prefix
+          tls:
+            - secretName: radarr-tls
+              hosts:
+                - radarr.herrington.services
+  - name: sonarr
+    releaseName: sonarr
+    namespace: piracy
+    version: 16.3.2
+    repo: https://k8s-at-home.com/charts/
+    valuesInline:
+      image:
+        repository: linuxserver/sonarr
+        tag: version-4.0.20.3014
+      env:
+        TZ: "America/Chicago"
+      persistence:
+        config:
+          enabled: true
+          mountPath: /config
+      ingress:
+        main:
+          enabled: true
+          annotations:
+            cert-manager.io/cluster-issuer: letsencrypt-prod
+            gethomepage.dev/description: Shows PVR
+            gethomepage.dev/enabled: "true"
+            gethomepage.dev/group: Piracy
+            gethomepage.dev/icon: sonarr
+            gethomepage.dev/name: Sonarr
+            gethomepage.dev/weight: "1"
+            uptimekuma.io/monitor: "true"
+            uptimekuma.io/name: "Sonarr"
+            uptimekuma.io/type: "http"
+            uptimekuma.io/interval: "120"
+            nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+            nginx.org/client-max-body-size: "50m"
+          hosts:
+            - host: sonarr.herrington.services
+              paths:
+                - path: /
+                  pathType: Prefix
+          tls:
+            - secretName: sonarr-tls
+              hosts:
+                - sonarr.herrington.services
+  - name: prowlarr
+    releaseName: prowlarr
+    namespace: piracy
+    version: 4.5.2
+    repo: https://k8s-at-home.com/charts/
+    valuesInline:
+      image:
+        repository: linuxserver/prowlarr
+        tag: version-3.1.0.5799
+      env:
+        TZ: "America/Chicago"
+      persistence:
+        config:
+          enabled: true
+          mountPath: /config
+      ingress:
+        main:
+          enabled: true
+          annotations:
+            cert-manager.io/cluster-issuer: letsencrypt-prod
+            gethomepage.dev/description: Local Indexer
+            gethomepage.dev/enabled: "true"
+            gethomepage.dev/group: Piracy
+            gethomepage.dev/icon: prowlarr
+            gethomepage.dev/name: Prowlarr
+            gethomepage.dev/weight: "2"
+            uptimekuma.io/monitor: "true"
+            uptimekuma.io/name: "Prowlarr"
+            uptimekuma.io/type: "http"
+            uptimekuma.io/interval: "120"
+            nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+            nginx.org/client-max-body-size: "50m"
+          hosts:
+            - host: prowlarr.herrington.services
+              paths:
+                - path: /
+                  pathType: Prefix
+          tls:
+            - secretName: prowlarr-tls
+              hosts:
+                - prowlarr.herrington.services
+patches:
+  - target:
+      kind: Deployment
+      name: radarr
+    path: patches/nfs-mount-radarr.yaml
+  - target:
+      kind: Deployment
+      name: sonarr
+    path: patches/nfs-mount-sonarr.yaml
+  - target:
+      kind: Deployment
+      name: radarr
+    path: patches/nfs-mount-downloaded.yaml
+  - target:
+      kind: Deployment
+      name: sonarr
+    path: patches/nfs-mount-downloaded.yaml
+  - target:
+      kind: PersistentVolumeClaim
+      name: sonarr-config
+    path: patches/pvc-ssd.yaml
+  - target:
+      kind: PersistentVolumeClaim
+      name: radarr-config
+    path: patches/pvc-ssd.yaml
+  - target:
+      kind: PersistentVolumeClaim
+      name: radarr-config
+    path: patches/pvc-size.yaml
+  - target:
+      kind: PersistentVolumeClaim
+      name: prowlarr-config
+    path: patches/pvc-ssd.yaml

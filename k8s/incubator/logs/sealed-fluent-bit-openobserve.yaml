@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: fluent-bit-openobserve
+  namespace: logs
+spec:
+  encryptedData:
+    password: AgBMHLXY+CgcC1WTFxSVE28fRHgNQb+Uu4vV/Y6a1r9TJZcJScGHArxbt6vvwk6QRoDXuXNV6V2lnrtCNNCXutdZZht/CcwG8jya7KBys4kY6VXe3arcrolKun3UngwZCzgwhWfu85UIRMzjMiHFJCbegdpShwEndtsDKyyjMbgWgDoL49QOs0y5SqEmwLR130RSXE0AjgCzvw/osMVgR0OujW5XolLvXMYBhmWNE8qlO/T+rwjvCJwrlg44nr0Dy+MXfMsT9SgwTb+UtixxkqaoMEYRdPbe/AnNmu8r49IhFZpT38pziay0xKoe1OcrxSW9EaQxD10kFcfSc1KD4VUx9DGTPV5vn1CwyFOafv7wEOMqn5p4sOxp1pmSF5+s4qBDFWxRdlNB0oQKnVIVavmwx/V1CK69KS2IvDoTsWZPCTIcTa5EMOqe6tiHugpaNLRHrSId42P1R0eYjaVzohGK+JGgVQ9rbKcvzMWt65rVoiGbXFUtPT4ID4a3ED8Ovh6GfwasV2FMpcc5p+RmddpWO7kf4ft102WLU6VdafTXh2fqagEymPYeKtjA0mr7YHE1FDcNSpX41+BRRJrwGDea8HtBfzrrF57sOrqIn2iG3OePOCo031glx5npBUfl81uxcZvAI8wTDDReUcLMiWAo6ZoaC+MUDSlGRA5QYQMAsW7KJicHzbkhNrP24Ex1knxHtGp3fkH7uY+W6KC6WHHQ
+  template:
+    metadata:
+      name: fluent-bit-openobserve
+      namespace: logs
