@@ -73,7 +73,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/andrewthetechie/lawncare-saas-backend
-          tag: main-b06637e1dd2f813e41269b7475b993ad7ba3896f
+          tag: main-4bcd60c95e739dba2a346c4a0d2adbb615f94eeb
           pullPolicy: IfNotPresent
         env:
           ENVIRONMENT: staging
@@ -125,7 +125,7 @@ controllers:
       migrate:
         image:
           repository: ghcr.io/andrewthetechie/lawncare-saas-backend
-          tag: main-b06637e1dd2f813e41269b7475b993ad7ba3896f
+          tag: main-4bcd60c95e739dba2a346c4a0d2adbb615f94eeb
           pullPolicy: IfNotPresent
         command:
           - sh
@@ -159,7 +159,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/andrewthetechie/lawncare-saas-caddy
-          tag: main-b06637e1dd2f813e41269b7475b993ad7ba3896f
+          tag: main-4bcd60c95e739dba2a346c4a0d2adbb615f94eeb
           pullPolicy: IfNotPresent
         probes:
           liveness:
